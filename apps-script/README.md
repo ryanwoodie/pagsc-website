@@ -286,3 +286,14 @@ After changing `Code.gs`: paste the new version into the Apps Script editor, the
   "Student leads", the club gets a note, and the browser lands on `/learn-to-fly/welcome-pack-sent/`.
 - A submission with the hidden `website` field filled is dropped without a row or email.
 - With `FORM_ENDPOINT` pointing nowhere, the form shows the club's email and phone instead.
+
+## Spam (Spam.gs)
+
+Every public form is screened before anything happens: the hidden "website" field, how long the
+visitor took (the site adds `ft`, seconds since the page loaded; missing or under 3 seconds is spam),
+links, non-Latin text or spam phrases in the text fields, and, for the welcome pack, one send per
+address every 6 hours and at most 40 a day. A caught submission gets the normal "sent" answer but
+sends no email and makes no booking; it is written to the **Held as spam** tab of the requests
+sheet. Glance at that tab now and then: a real request caught by mistake can be followed up by hand.
+Because the site adds `ft`, deploy the website change before the script, or posts from the old
+pages are held.

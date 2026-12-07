@@ -76,7 +76,9 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     <Footer />
     <script>
       import { trackBuyClicks } from '../scripts/track';
+      import { guardForms } from '../scripts/form-guard';
       trackBuyClicks();
+      guardForms();
     </script>
   </body>
 </html>

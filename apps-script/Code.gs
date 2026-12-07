@@ -30,14 +30,19 @@ function doPost(e) {
   var p = (e && e.parameter) || {};
   var next = safeNext(p.next);
 
-  // Honeypot: people never see this field; bots fill it. Drop silently.
-  if (p.website) return p.form === 'booking' ? json({ ok: true, kind: 'Held' }) : p.form === 'standby' ? json({ ok: true, kind: 'Standby' }) : p.form === 'waiver' ? json({ ok: true, signed: 0, people: 0 }) : p.form === 'etransfer' ? json({ ok: false, error: 'Something went wrong.' }) : redirect(next);
+  if (p.form === 'admin') return adminPost(p);
+
+  // Spam (Spam.gs): answered as if it worked, kept in the "Held as spam" tab, otherwise ignored.
+  var spam = spamReason(p) || (p.form === 'pack' ? packLimited(p.email) : '');
+  if (spam) {
+    holdSpam(p, spam);
+    return fakeOk(p, next);
+  }
 
   if (p.form === 'booking') return bookingPost(p);
   if (p.form === 'standby') return standbyPost(p);
   if (p.form === 'waiver') return waiverPost(p);
   if (p.form === 'etransfer') return etransferPost(p);
-  if (p.form === 'admin') return adminPost(p);
 
   if (p.form === 'pack') return packRequest(p, next);
 
