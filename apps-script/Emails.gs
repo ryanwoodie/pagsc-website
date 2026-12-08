@@ -433,9 +433,15 @@ function thankYouEmail(first, date, links, today) {
   };
 }
 
-/** Is a booking due its thank-you note? Day after the flight from THANKS.HOUR, not cancelled, a no-show, an unconfirmed request, or on a day off. */
+/**
+ * Is a booking due its thank-you note? The day after the flight, from THANKS.HOUR, and only when the
+ * flight is known to have happened: the booking is marked Flown, or it was pencilled in (Held or
+ * Confirmed) on a day the Flying Schedule called on ("Day is a go", "Discovery flights available").
+ * A blank, delayed, unclear or cancelled day sends nothing; mark the booking Flown to send it.
+ */
 function thankYouDue(status, daysUntil, hour, dayStatus, sent) {
   if (sent || daysUntil !== -1 || hour < THANKS.HOUR) return false;
-  if (status !== 'Held' && status !== 'Confirmed' && status !== 'Flown') return false;
-  return dayStatus !== 'cancelled';
+  if (status === 'Flown') return true;
+  if (status !== 'Held' && status !== 'Confirmed') return false;
+  return dayStatus === 'on';
 }

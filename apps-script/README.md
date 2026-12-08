@@ -247,8 +247,10 @@ Status can now also be **Confirmed** (a weekday request the club accepted), **Fl
 
 **Thank-you note.** From 7 pm the day after a flight, the booker and every flyer with an email (from their waivers)
 get "Thanks for flying with us": a Google review link (`links.google_review`), a reply-for-feedback line, and Learn to
-fly and the membership form. Not sent for cancelled bookings, no-shows, unconfirmed weekday requests or days marked
-off. Follow-up sent records it.
+fly and the membership form. Sent only when the flight is known to have happened: the booking is marked Flown, or
+the day's Status / Comments called it on ("Day is a go", "Discovery flights available"). A day left blank, delayed,
+unclear or cancelled sends nothing; mark the booking Flown on the admin page (or use Send thank-you) if it did fly.
+Never sent for cancelled bookings, no-shows or unconfirmed weekday requests. Follow-up sent records it.
 
 **Admin page** at `/admin/` (not linked or indexed). Sign in with an email listed in the Script Property
 `ADMIN_EMAILS` (comma-separated; without it, only `CLUB_EMAIL`): the page emails a sign-in link that lasts 30 days on

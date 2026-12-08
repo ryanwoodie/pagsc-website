@@ -47,6 +47,11 @@ test('the thank-you goes the evening after, only for flights that went ahead', (
   assert.equal(thankYouDue('Cancelled', -1, 19, 'on', ''), false);
   assert.equal(thankYouDue('Requested', -1, 19, 'on', ''), false);
   assert.equal(thankYouDue('Held', -1, 19, 'cancelled', ''), false);
+  assert.equal(thankYouDue('Held', -1, 19, '', ''), false, 'no status posted: the day was never confirmed');
+  assert.equal(thankYouDue('Confirmed', -1, 19, 'unknown', ''), false);
+  assert.equal(thankYouDue('Held', -1, 19, 'delayed', ''), false);
+  assert.equal(thankYouDue('Confirmed', -1, 19, 'on', ''), true);
+  assert.equal(thankYouDue('Flown', -1, 19, 'cancelled', ''), true, 'marked Flown by the club wins');
   assert.equal(thankYouDue('Held', -1, 19, 'on', new Date()), false);
 });
 
