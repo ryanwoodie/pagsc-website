@@ -68,24 +68,29 @@ test('certificate: one page per flight, code, QR link, recipient or blank lines'
   assert.ok(html.includes('Sam &lt;3'));
   assert.ok(html.includes('Never expires'));
   assert.ok(html.includes('Value $50'));
-  assert.equal(bookingLink(links.site, ['PAGSC-7KQ2-XM9D']), 'https://www.pagsc.ca/discovery-flight/?code=PAGSC-7KQ2-XM9D#request');
+  assert.equal(bookingLink(links.site, ['PAGSC-7KQ2-XM9D']), 'https://www.pagsc.ca/discovery-flight/?code=PAGSC-7KQ2-XM9D#book');
 });
 
 test('certificate email lists every code and links to booking with them', () => {
   const m = voucherEmail({ name: 'Pat Buyer' }, ['PAGSC-7KQ2-XM9D', 'PAGSC-ABCD-EFGH'], links, true);
   assert.match(m.subject, /2 Discovery Flight certificates/);
-  assert.ok(m.html.includes('code=PAGSC-7KQ2-XM9D,PAGSC-ABCD-EFGH#request'));
+  assert.ok(m.html.includes('code=PAGSC-7KQ2-XM9D,PAGSC-ABCD-EFGH#book'));
   assert.ok(m.text.includes('Hi Pat,'));
   assert.equal(voucherEmail({ name: 'Pat' }, ['PAGSC-7KQ2-XM9D'], links).subject, 'Your Discovery Flight certificate');
 });
 
+test('the off-season line in Vouchers.gs matches the site', () => {
+  const b = parse(readFileSync(new URL('../content/club-facts.yaml', import.meta.url), 'utf8')).booking;
+  assert.equal(ctx.OFF_SEASON_LINE, `The flying season is over until ${b.season_reopens}, though the club opens a day now and then when the weather allows.`);
+});
+
 test('between seasons the certificate email leads with the standby list', () => {
   const m = voucherEmail({ name: 'Pat Buyer' }, ['PAGSC-7KQ2-XM9D'], links, false);
-  assert.ok(m.html.includes('code=PAGSC-7KQ2-XM9D#standby'));
+  assert.ok(m.html.includes('code=PAGSC-7KQ2-XM9D#book'));
   assert.ok(m.html.includes('Join the standby list'));
   assert.ok(!m.html.includes('Book your flying day'));
-  assert.ok(m.text.includes('#standby'));
-  assert.ok(!m.text.includes('#request'));
+  assert.ok(m.text.includes('#book'));
+  assert.ok(!m.text.includes('Book your flying day'));
 });
 
 test('QR codes are square and sized for the booking link', () => {

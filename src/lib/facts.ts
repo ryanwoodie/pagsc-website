@@ -86,6 +86,7 @@ const schema = z
       days_ahead: z.number().int().positive(),
       early_window_minutes: z.number().int().positive(),
       season_open: z.boolean(),
+      season_reopens: z.string(),
     }),
     waiver: z.strictObject({
       guardian_under: z.number().int().positive(),
@@ -263,4 +264,4 @@ export const mapEmbedSrc =
 /** Between seasons (booking.season_open false) the pages lead with the standby list. */
 export const seasonOpen = facts.booking.season_open;
 /** Said between seasons, on the site and in the purchase email (OFF_SEASON_LINE in apps-script/Vouchers.gs). */
-export const OFF_SEASON = 'Flying is mostly over for the season. The club opens a day now and then when the weather allows.';
+export const OFF_SEASON = `The flying season is over until ${facts.booking.season_reopens}, though the club opens a day now and then when the weather allows.`;

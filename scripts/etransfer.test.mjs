@@ -11,7 +11,7 @@ for (const f of ['Code.gs', 'Booking.gs', 'Emails.gs', 'Qr.gs', 'Vouchers.gs', '
 const { makeReference, findReference, etransferEach, payByMs, parseInterac, interacSigned, payByText, etransferOrderEmail, etransferReleasedEmail, confirmationEmail } = ctx;
 vm.runInContext('var __e = ETRANSFER, __v = VOUCHER;', ctx);
 
-const links = { site: 'https://www.pagsc.ca', email: 'pa.gliding.soaring.club@gmail.com', phone: '(306) 222-5684', cancel: 'https://x/cancel', calendar: 'https://www.pagsc.ca/discovery-flight/#request', waiver: '' };
+const links = { site: 'https://www.pagsc.ca', email: 'pa.gliding.soaring.club@gmail.com', phone: '(306) 222-5684', cancel: 'https://x/cancel', calendar: 'https://www.pagsc.ca/discovery-flight/#book', waiver: '' };
 
 // Shaped like the Interac "automatically deposited" email (synthetic sender and details).
 const subject = "Interac e-Transfer: You've received $100.00 from Sam Example and it has been automatically deposited.";

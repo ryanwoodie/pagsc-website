@@ -11,7 +11,7 @@ for (const f of ['Code.gs', 'Booking.gs', 'Emails.gs', 'Qr.gs', 'Vouchers.gs', '
 const { makeId, personKey, isPlaceholderName, flyerSlot, thankYouDue, thankYouEmail, adminAllowed, adminMessageEmail, clubCancelEmail, clubMoveEmail } = ctx;
 vm.runInContext('var __t = THANKS, __b = BOOKING;', ctx);
 
-const links = { site: 'https://www.pagsc.ca', email: 'club@example.com', phone: '(306) 222-5684', cancel: 'https://x/cancel', calendar: 'https://www.pagsc.ca/discovery-flight/#request' };
+const links = { site: 'https://www.pagsc.ca', email: 'club@example.com', phone: '(306) 222-5684', cancel: 'https://x/cancel', calendar: 'https://www.pagsc.ca/discovery-flight/#book' };
 
 test('IDs are short and readable', () => {
   assert.match(makeId('B', [0, 1, 2, 3, 4, 255]), /^B-[A-Z2-9]{6}$/);

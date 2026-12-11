@@ -90,6 +90,7 @@ booking:   # the online calendar; keep in step with BOOKING in apps-script/Booki
   days_ahead: 28
   early_window_minutes: 120   # guests pick from the earliest free times; later times open as those fill
   season_open: false   # false between seasons: the calendar offers only days the club opens to the standby list, and the pages lead with the standby list
+  season_reopens: April or May 2027   # shown between seasons: "The flying season is over until …". Keep in step with OFF_SEASON_LINE in apps-script/Vouchers.gs
 
 waiver:   # signed online at /waiver/; the wording is content/waiver.md. Keep in step with WAIVER in apps-script/Waivers.gs
   guardian_under: 18   # "Parent or guardian (required if the participant is under 18)"

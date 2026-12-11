@@ -128,7 +128,7 @@ test('email text uses the site\'s time style and escapes names', () => {
   assert.equal(clock12('11:00'), '11 am');
   assert.equal(timeRange12('15:30', 1), '3:30 pm to 4 pm');
   assert.equal(longDate('2026-10-10'), 'Saturday, October 10');
-  const links = { cancel: 'https://example.com/c?t=1', calendar: 'https://www.pagsc.ca/discovery-flight/#request', site: 'https://www.pagsc.ca', email: 'club@example.com', phone: '(306) 222-5684' };
+  const links = { cancel: 'https://example.com/c?t=1', calendar: 'https://www.pagsc.ca/discovery-flight/#book', site: 'https://www.pagsc.ca', email: 'club@example.com', phone: '(306) 222-5684' };
   const b = { name: '<b>Pat</b> Smith', date: '2026-10-10', start: '15:30', people: 2 };
   const c = confirmationEmail(b, true, links);
   assert.match(c.subject, /3:30 pm to 4:30 pm/);
@@ -273,7 +273,7 @@ test('standby: opens when the day is on (or the other weekend day, if either wor
   const link = standbyLink('https://www.pagsc.ca', '2026-10-18', []);
   const o = standbyOpenEmail({ name: 'Sam Lee', codes: [] }, [{ date: '2026-10-18', remaining: 5, link }], links);
   assert.equal(o.subject, 'Spots are open: Sunday, October 18');
-  assert.ok(o.html.includes('?date=2026-10-18#request') && o.html.includes('pay at the field'));
+  assert.ok(o.html.includes('?date=2026-10-18#book') && o.html.includes('pay at the field'));
 });
 
 test('standby: any weekend we fly', () => {
@@ -311,7 +311,7 @@ test('standby: any weekend we fly', () => {
   const days = ['2026-10-17', '2026-10-18'].map((date) => ({ date, remaining: 3, link: standbyLink(links.site, date, codes) }));
   const o = standbyOpenEmail({ name: 'Sam Lee', codes }, days, links);
   assert.equal(o.subject, 'Spots are open: Saturday, October 17 and Sunday, October 18');
-  assert.ok(o.html.includes('?date=2026-10-18&amp;code=PAGSC-7KQ2-XM9D#request') && o.html.includes('Book a spot on Saturday'));
+  assert.ok(o.html.includes('?date=2026-10-18&amp;code=PAGSC-7KQ2-XM9D#book') && o.html.includes('Book a spot on Saturday'));
   assert.ok(!o.html.includes('Still want these emails?'));
   const tenth = standbyOpenEmail({ name: 'Sam Lee', codes }, days, links, 10);
   assert.ok(tenth.html.includes('Still want these emails?') && tenth.html.includes('email number 10') && tenth.html.includes('https://x/off'));

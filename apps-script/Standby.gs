@@ -94,7 +94,7 @@ function standbyAskToStay(n) {
 
 /** Where a standby email sends them: the calendar on that day, with their certificate codes filled in. */
 function standbyLink(site, date, codes) {
-  return site + '/discovery-flight/?date=' + date + (codes && codes.length ? '&code=' + codes.join(',') : '') + '#request';
+  return site + '/discovery-flight/?date=' + date + (codes && codes.length ? '&code=' + codes.join(',') : '') + '#book';
 }
 
 /** Email links plus the link to leave the standby list for one sign-up. */
@@ -190,7 +190,7 @@ function standbyBooked(email) {
 /** The "Take me off the standby list" link in standby emails. */
 function standbyOff(token) {
   token = String(token || '');
-  var calendar = siteOrigin() + '/discovery-flight/#request';
+  var calendar = siteOrigin() + '/discovery-flight/#book';
   var page = function (title, message, showCalendar) {
     return HtmlService.createHtmlOutput(cancelPageHtml(title, message, showCalendar ? calendar : '', 'Book a flight'));
   };

@@ -678,7 +678,7 @@ function emailLinks(token, waiverKey) {
     cancel: cancel,
     rebook: cancel + '&rebook=1', // for a day the club has called off
     confirm: WEB_APP_URL + '?action=confirm&token=' + encodeURIComponent(token),
-    calendar: site + '/discovery-flight/#request',
+    calendar: site + '/discovery-flight/#book',
     // Off until the site serves /waiver/: set Script Property WAIVER_LINKS to "on".
     waiver: PropertiesService.getScriptProperties().getProperty('WAIVER_LINKS') === 'on' ? site + '/waiver/' + (waiverKey ? '?b=' + encodeURIComponent(waiverKey) : '') : '',
     site: site,
@@ -782,7 +782,7 @@ function moveBookingRow(sh, rows, i, availByDate) {
 /** The guest's "Yes, see you then" link after a move. */
 function confirmMove(token) {
   token = String(token || '');
-  var calendar = siteOrigin() + '/discovery-flight/#request';
+  var calendar = siteOrigin() + '/discovery-flight/#book';
   if (!/^[0-9a-f-]{36}$/i.test(token)) return HtmlService.createHtmlOutput(cancelPageHtml('Booking not found', 'That link is not valid.', calendar));
   var sh = bookingsSheet();
   var rows = sh.getDataRange().getValues();
@@ -818,7 +818,7 @@ function cancelBookingRow(sh, rows, i) {
 /** rebook: the guest came from a "Rebook" button (their day was called off). */
 function cancelBooking(token, rebook) {
   token = String(token || '');
-  var calendar = siteOrigin() + '/discovery-flight/#request';
+  var calendar = siteOrigin() + '/discovery-flight/#book';
   var page = function (title, message, showCalendar) {
     return HtmlService.createHtmlOutput(cancelPageHtml(title, message, showCalendar ? calendar : ''));
   };

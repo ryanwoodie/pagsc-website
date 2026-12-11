@@ -120,6 +120,9 @@ const config = {
     const usable = (days: Day[]) => (cfg.seasonOpen ? days : days.filter((d) => d.open));
     const section = cfg.seasonOpen ? null : root.closest<HTMLElement>('section');
     const reveal = (on: boolean) => section?.classList.toggle('offseason', !on);
+    // Links sent before (certificates, emails) end in #request. While that section is hidden, go to the
+    // booking area (#book), which opens with the standby list between seasons.
+    if (section?.classList.contains('offseason') && location.hash === '#request') document.getElementById('book')?.scrollIntoView();
 
     const params = new URLSearchParams(location.search);
     const wanted = params.get('date') || '';

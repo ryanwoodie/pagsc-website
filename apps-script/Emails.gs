@@ -310,7 +310,7 @@ function standbyEmail(s, links) {
     para('As soon as the club confirms ' + esc(when) + ' is on, we will email you, and any spots left are open to book, first come, first served. ' + esc(how)) +
     (any ? para('You stay on the list until you book or take yourself off.') : '') +
     (paid
-      ? para('Your certificate never expires, and you can book ahead any time.') + button('Book a day now', links.site + '/discovery-flight/?code=' + s.codes.join(',') + '#request', true)
+      ? para('Your certificate never expires, and you can book ahead any time.') + button('Book a day now', links.site + '/discovery-flight/?code=' + s.codes.join(',') + '#book', true)
       : para('Would you rather have a spot held now? Buy your flight online and book with the code on your certificate.') + button('Buy a Discovery Flight', links.site + '/discovery-flight/')) +
     standbyFoot(links);
   return {
@@ -318,7 +318,7 @@ function standbyEmail(s, links) {
     html: layout('Standby for ' + (any ? 'any weekend we fly' : longDate(s.date)), body, links),
     text: ['Hi ' + first + ',', '', "You're on the standby list for " + (any ? 'any weekend we fly' : standbyFor(s)) + '.', '',
       'As soon as the club confirms ' + when + ' is on, we will email you, and any spots left are open to book, first come, first served. ' + how, '',
-      paid ? 'Book a day now: ' + links.site + '/discovery-flight/?code=' + s.codes.join(',') + '#request' : 'Buy a flight to hold a spot now: ' + links.site + '/discovery-flight/', '',
+      paid ? 'Book a day now: ' + links.site + '/discovery-flight/?code=' + s.codes.join(',') + '#book' : 'Buy a flight to hold a spot now: ' + links.site + '/discovery-flight/', '',
       'Take me off the standby list: ' + links.off, '', EMAIL.CLUB].join('\n')
   };
 }

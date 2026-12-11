@@ -101,9 +101,9 @@ function flightsRefunded(refundCents, valueDollars) {
   return Math.max(1, Math.round(refundCents / (valueDollars * 100)));
 }
 
-/** The booking link printed on a certificate and in its QR code. */
+/** The booking link printed on a certificate and in its QR code. #book is the page's booking area in and out of season. */
 function bookingLink(site, codes) {
-  return site + '/discovery-flight/?code=' + codes.join(',') + '#request';
+  return site + '/discovery-flight/?code=' + codes.join(',') + '#book';
 }
 
 /** "$50" or "$40" */
@@ -196,7 +196,7 @@ function sendSampleCertificate() {
 }
 
 // Between seasons (BOOKING.SEASON_OPEN false). The site says the same in OFF_SEASON in src/lib/facts.ts.
-var OFF_SEASON_LINE = 'Flying is mostly over for the season. The club opens a day now and then when the weather allows.';
+var OFF_SEASON_LINE = 'The flying season is over until April or May 2027, though the club opens a day now and then when the weather allows.'; // booking.season_reopens
 
 /**
  * The email that carries the certificates.
@@ -210,7 +210,7 @@ function voucherEmail(order, codes, links, seasonOpen) {
   var first = String(order.name || '').split(/\s+/)[0];
   var many = codes.length > 1;
   var book = bookingLink(links.site, codes);
-  var standby = links.site + '/discovery-flight/?code=' + codes.join(',') + '#standby';
+  var standby = links.site + '/discovery-flight/?code=' + codes.join(',') + (seasonOpen ? '#standby' : '#book');
   var codeList = codes.map(function (c) {
     return '<div style="font-family:\'Courier New\',Courier,monospace;font-size:22px;font-weight:700;letter-spacing:1px;color:' + EMAIL.INK + '">' + esc(c) + '</div>';
   }).join('');

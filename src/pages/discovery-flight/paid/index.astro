@@ -28,6 +28,7 @@ import { facts, seasonOpen, OFF_SEASON } from '../../../lib/facts';
       ? <div class="actions"><Button href="#request">Book your flying day</Button><a class="more" href="#standby">or wait for a good day</a></div>
       : <div class="actions"><Button href="#standby">Join the standby list</Button></div>}
   </PageHero>
+  <div id="book">
   {seasonOpen ? (
     <>
       <Section id="request" variant="plain" labelledby="req-h">
@@ -53,6 +54,7 @@ import { facts, seasonOpen, OFF_SEASON } from '../../../lib/facts';
       </Section>
     </>
   )}
+  </div>
 </Base>
 
 <script>
