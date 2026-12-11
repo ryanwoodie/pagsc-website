@@ -36,7 +36,7 @@ async function main() {
   const type = res.headers.get('content-type') ?? '';
   if (!type.includes('csv')) throw new Error(`unexpected content type ${type}`);
 
-  const days = extractDays(parseCsv(await res.text()), todayOnTheField());
+  const days = extractDays(parseCsv(await res.text()), todayOnTheField(), 4, facts.booking.season_open);
   await write({ updated: new Date().toISOString(), days });
   console.log(`[schedule] ${days.length} upcoming flying day(s)`);
 }

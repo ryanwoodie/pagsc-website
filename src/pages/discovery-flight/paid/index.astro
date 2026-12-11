@@ -9,7 +9,7 @@ import Button from '../../../components/Button.astro';
 import BookingCalendar from '../../../components/BookingCalendar.astro';
 import StandbyForm from '../../../components/StandbyForm.astro';
 import { FORM_ENDPOINT } from '../../../config';
-import { facts } from '../../../lib/facts';
+import { facts, seasonOpen, OFF_SEASON } from '../../../lib/facts';
 ---
 <Base
   title="Thanks for buying a Discovery Flight"
@@ -17,22 +17,42 @@ import { facts } from '../../../lib/facts';
   noindex
 >
   <PageHero title="Thanks. Your flight is paid.">
-    <p class="lead">Now pick a day and a time, or join the standby list and book when a good flying day is confirmed. If it's a gift, pass the certificate on to the person flying.</p>
+    {seasonOpen
+      ? <p class="lead">Now pick a day and a time, or join the standby list and book when a good flying day is confirmed. If it's a gift, pass the certificate on to the person flying.</p>
+      : <p class="lead">{OFF_SEASON} Join the standby list and we email you when it does, then you book with your certificate code. If it's a gift, pass the certificate on to the person flying.</p>}
     <div class="certs" data-endpoint={FORM_ENDPOINT} data-email={facts.contact.email} hidden>
       <p class="certs__status" role="status">Getting your certificate…</p>
       <div class="certs__codes" hidden></div>
     </div>
-    <div class="actions"><Button href="#request">Book your flying day</Button><a class="more" href="#standby">or wait for a good day</a></div>
+    {seasonOpen
+      ? <div class="actions"><Button href="#request">Book your flying day</Button><a class="more" href="#standby">or wait for a good day</a></div>
+      : <div class="actions"><Button href="#standby">Join the standby list</Button></div>}
   </PageHero>
-  <Section id="request" variant="plain" labelledby="req-h">
-    <h2 id="req-h">Book your flying day</h2>
-    <BookingCalendar paid />
-  </Section>
-  <Section id="standby" labelledby="standby-h">
-    <h2 id="standby-h">Or wait for a good day</h2>
-    <p>Join the standby list. When the club opens a flying day to the standby list, we email you, and you book any spot left with your certificate code. Your certificate never expires.</p>
-    <StandbyForm />
-  </Section>
+  {seasonOpen ? (
+    <>
+      <Section id="request" variant="plain" labelledby="req-h">
+        <h2 id="req-h">Book your flying day</h2>
+        <BookingCalendar paid />
+      </Section>
+      <Section id="standby" labelledby="standby-h">
+        <h2 id="standby-h">Or wait for a good day</h2>
+        <p>Join the standby list. When the club opens a flying day to the standby list, we email you, and you book any spot left with your certificate code. Your certificate never expires.</p>
+        <StandbyForm />
+      </Section>
+    </>
+  ) : (
+    <>
+      <Section id="standby" variant="plain" labelledby="standby-h">
+        <h2 id="standby-h">Join the standby list</h2>
+        <p>When the club opens a flying day, we email you, and you book a spot with your certificate code. Your certificate never expires.</p>
+        <StandbyForm />
+      </Section>
+      <Section id="request" labelledby="req-h" class="offseason">
+        <h2 id="req-h">Open flying days</h2>
+        <BookingCalendar paid />
+      </Section>
+    </>
+  )}
 </Base>
 
 <script>

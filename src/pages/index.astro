@@ -15,7 +15,7 @@ import HeroVideo from '../components/HeroVideo.astro';
 import Photo from '../components/Photo.astro';
 import youthPhoto from '../assets/photos/youth-student-and-instructor.jpg';
 import wingPhoto from '../assets/photos/running-the-wing.webp';
-import { facts, df, fees, money, num, shortDuration, lessonBreakdown, listJoin, mapHref, launchHeight } from '../lib/facts';
+import { facts, df, fees, money, num, shortDuration, lessonBreakdown, listJoin, mapHref, launchHeight, seasonOpen, OFF_SEASON } from '../lib/facts';
 import { homeQuestions } from '../lib/faq';
 import { href } from '../lib/url';
 import { clubJsonLd } from '../lib/schema';
@@ -59,7 +59,9 @@ const latestNews = (await newsPosts()).slice(0, 3);
       row
       items={[
         { title: 'Buy your flight', text: `${money(df.price)} online, for yourself or as a gift.` },
-        { title: 'Pick your day', text: `Book ahead on our <a href="${href('/discovery-flight/#request')}">booking calendar</a>, or join the <a href="${href('/discovery-flight/#standby')}">standby list</a> and we email you when the weather is good and flying is confirmed.` },
+        seasonOpen
+          ? { title: 'Pick your day', text: `Book ahead on our <a href="${href('/discovery-flight/#request')}">booking calendar</a>, or join the <a href="${href('/discovery-flight/#standby')}">standby list</a> and we email you when the weather is good and flying is confirmed.` }
+          : { title: 'Join the standby list', text: `${OFF_SEASON} Join the <a href="${href('/discovery-flight/#standby')}">standby list</a> and we email you when it does.` },
         { title: 'Come out and fly', text: `Meet the crew at ${facts.location.airfield}, get a safety briefing, and launch.` },
       ]}
     />

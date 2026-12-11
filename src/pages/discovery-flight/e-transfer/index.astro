@@ -7,7 +7,7 @@ import PageHero from '../../../components/PageHero.astro';
 import Section from '../../../components/Section.astro';
 import Button from '../../../components/Button.astro';
 import { FORM_ENDPOINT } from '../../../config';
-import { facts, df, money, telHref } from '../../../lib/facts';
+import { facts, df, money, telHref, seasonOpen } from '../../../lib/facts';
 import { href } from '../../../lib/url';
 
 const max = 10; // ETRANSFER.MAX_QUANTITY in apps-script/Etransfer.gs
@@ -19,7 +19,7 @@ const each = (n: number) => (n >= df.group_minimum ? df.group_price_each : df.pr
   noindex
 >
   <PageHero title="Pay by e-transfer">
-    <p class="lead">Choose how many flights and we give you a reference. Send the e-transfer with the reference in the message, and we email your certificates when it arrives. Then pick your day on the calendar.</p>
+    <p class="lead">Choose how many flights and we give you a reference. Send the e-transfer with the reference in the message, and we email your certificates when it arrives. {seasonOpen ? 'Then pick your day on the calendar.' : 'Then join the standby list and book when the club opens a flying day.'}</p>
     <div class="actions"><Button href="#buy">Get my e-transfer details</Button></div>
   </PageHero>
 
@@ -68,7 +68,9 @@ const each = (n: number) => (n >= df.group_minimum ? df.group_price_each : df.pr
           <dt>In the message</dt><dd class="et__ref"></dd>
         </dl>
         <p class="et__note"></p>
-        <p>When it arrives, we email your certificates, each with a booking code. Then pick your flying day on the <a href={href('/discovery-flight/#request')}>calendar</a>. Certificates never expire.</p>
+        <p>When it arrives, we email your certificates, each with a booking code. {seasonOpen
+          ? <>Then pick your flying day on the <a href={href('/discovery-flight/#request')}>calendar</a>.</>
+          : <>Then join the <a href={href('/discovery-flight/#standby')}>standby list</a> and book when the club opens a flying day.</>} Certificates never expire.</p>
       </div>
     </div>
     <noscript><p>To buy by e-transfer, turn on JavaScript, or email us at <a href={`mailto:${facts.contact.email}`}>{facts.contact.email}</a>.</p></noscript>

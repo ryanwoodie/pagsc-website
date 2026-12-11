@@ -6,8 +6,10 @@
 // For speed it first shows the newer of a build-time snapshot (scripts/fetch-availability.mjs) and the
 // visitor's last live load, then swaps in the live data. Without JavaScript, or if the calendar cannot load,
 // the plain booking form shows instead.
+// Between seasons (booking.season_open false) it offers only days opened to the standby list, has no
+// fallback form, and keeps its section (class "offseason") hidden while there is no such day.
 import { FORM_ENDPOINT } from '../config';
-import { facts, df, telHref } from '../lib/facts';
+import { facts, df, telHref, seasonOpen } from '../lib/facts';
 import { href } from '../lib/url';
 import RequestForm from './RequestForm.astro';
 
@@ -32,6 +34,7 @@ const config = {
   price: df.price,
   groupPrice: df.group_price_each,
   groupMin: df.group_minimum,
+  seasonOpen,
 };
 ---
 <div class="booking" data-config={JSON.stringify(config)}>
@@ -44,7 +47,7 @@ const config = {
   <div class="booking__app" hidden></div>
 
   <div class="booking__fallback">
-    <RequestForm paid={paid} />
+    {seasonOpen && <RequestForm paid={paid} />}
   </div>
 </div>
 
@@ -53,13 +56,13 @@ const config = {
   type Slot = { time: string; free: boolean };
   type Day = { date: string; kind: 'weekend' | 'weekday'; status: string; open?: boolean; confirmed?: boolean; statusText: string; remaining: number; slots: Slot[] };
   type Snapshot = { updated: string | null; days: Day[] };
-  type Config = { endpoint: string; maxGroup: number; minutes: number; earlyWindow: number; maxWeight: number; guestPayment: string; email: string; phone: string; tel: string; paid: boolean; snapshot: Snapshot; buyUrl: string; price: number; groupPrice: number; groupMin: number };
+  type Config = { endpoint: string; maxGroup: number; minutes: number; earlyWindow: number; maxWeight: number; guestPayment: string; email: string; phone: string; tel: string; paid: boolean; snapshot: Snapshot; buyUrl: string; price: number; groupPrice: number; groupMin: number; seasonOpen: boolean };
   const CACHE_KEY = 'pagsc-availability';
   const MAX_AGE = 24 * 3600 * 1000;
   const fieldToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Regina' }).format(new Date());
 
   /** The newer of the build-time snapshot and this browser's last live load, without past days. */
-  function startingDays(snapshot: Snapshot): Day[] | null {
+  function startingDays(snapshot: Snapshot, usable: (days: Day[]) => Day[]): Day[] | null {
     let best: Snapshot | null = snapshot.updated ? snapshot : null;
     try {
       const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null') as Snapshot | null;
@@ -69,7 +72,7 @@ const config = {
     }
     if (!best || Date.now() - Date.parse(best.updated!) > MAX_AGE) return null;
     const today = fieldToday();
-    const days = best.days.filter((d) => d.date > today);
+    const days = usable(best.days.filter((d) => d.date > today));
     return days.length ? days : null;
   }
 
@@ -113,6 +116,10 @@ const config = {
     const fallback = root.querySelector<HTMLElement>('.booking__fallback')!;
     const fresh = root.querySelector<HTMLElement>('.booking__fresh')!;
     if (!cfg.endpoint) continue;
+    // Between seasons: only days opened to the standby list, and the section shows only when there is one.
+    const usable = (days: Day[]) => (cfg.seasonOpen ? days : days.filter((d) => d.open));
+    const section = cfg.seasonOpen ? null : root.closest<HTMLElement>('section');
+    const reveal = (on: boolean) => section?.classList.toggle('offseason', !on);
 
     const params = new URLSearchParams(location.search);
     const wanted = params.get('date') || '';
@@ -128,16 +135,19 @@ const config = {
     async function fetchLive(): Promise<Day[]> {
       const res = await fetch(`${cfg.endpoint}?action=availability`, { signal: AbortSignal.timeout(45000) });
       const data = await res.json();
-      if (!data.ok || !Array.isArray(data.days) || !data.days.length) throw new Error('no days');
+      if (!data.ok || !Array.isArray(data.days)) throw new Error('unavailable');
       try {
         localStorage.setItem(CACHE_KEY, JSON.stringify({ updated: new Date().toISOString(), days: data.days }));
       } catch {
         /* storage full or blocked */
       }
-      return data.days;
+      const days = usable(data.days);
+      if (!days.length) throw new Error('no days');
+      return days;
     }
 
     function show(days: Day[]) {
+      reveal(true);
       state.days = days;
       if (!state.days.some((d) => d.date === state.date)) { state.date = ''; state.start = ''; }
       loading.hidden = true;
@@ -151,7 +161,7 @@ const config = {
     }
 
     async function start() {
-      const initial = startingDays(cfg.snapshot);
+      const initial = startingDays(cfg.snapshot, usable);
       if (initial) {
         show(initial);
         render();
@@ -169,8 +179,10 @@ const config = {
         const stillFree = !!day && !!state.start && earlyStarts(day, state.people, cfg.earlyWindow).includes(state.start);
         show(days);
         if (!(typing && stillFree)) render();
-      } catch {
-        if (!initial) {
+      } catch (x) {
+        if (!cfg.seasonOpen && x instanceof Error && x.message === 'no days') {
+          reveal(false);
+        } else if (!initial) {
           loading.hidden = true;
           app.hidden = true;
           fallback.hidden = false;
@@ -423,6 +435,12 @@ const config = {
     start();
   }
 </script>
+
+<style is:global>
+  section.offseason {
+    display: none;
+  }
+</style>
 
 <style>
   .booking {

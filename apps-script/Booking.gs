@@ -34,6 +34,7 @@ var BOOKING = {
   MAX_GROUP: 4,          // people per booking
   DAYS_AHEAD: 28,
   EARLY_WINDOW: 120,     // guests can start within this many minutes of the day's earliest free time; later times open as those fill
+  SEASON_OPEN: false,    // false between seasons: guests book only days opened to the standby list (booking.season_open in club-facts.yaml)
   SAME_DAY_LEAD: 60,     // on a day opened to the standby list, book the same day up to this many minutes before a start time
   TZ: 'America/Regina',
   TAB: 'Bookings',
@@ -288,16 +289,18 @@ function computeAvailability(days, bookings, caps, today, nowMin) {
 /**
  * The next flying days for the home page: today onward, weekends plus any day with a status posted,
  * each with its status text, instructor sign-up and (when bookable online) guest spots left.
+ * Between seasons (seasonOpen false), only days with a status posted.
  * @param days from scheduleDays()  @param avail from computeAvailability()  @param today ISO date
  */
-function upcomingDays(days, avail, today, limit) {
+function upcomingDays(days, avail, today, limit, seasonOpen) {
+  if (seasonOpen === undefined) seasonOpen = BOOKING.SEASON_OPEN;
   var byDate = {};
   avail.forEach(function (a) { byDate[a.date] = a; });
   return days
     .filter(function (d) {
       if (d.date < today) return false;
       var wd = weekdayOf(d.date);
-      return wd === 0 || wd === 6 || !!d.statusText;
+      return ((wd === 0 || wd === 6) && seasonOpen) || !!d.statusText;
     })
     .sort(function (a, b) { return a.date < b.date ? -1 : 1; })
     .slice(0, limit || 4)
@@ -313,6 +316,12 @@ function upcomingDays(days, avail, today, limit) {
         remaining: a ? a.remaining : null // null: today, or outside the booking window
       };
     });
+}
+
+/** The days guests can book online. Between seasons (BOOKING.SEASON_OPEN false), only days opened to the standby list. */
+function guestDays(avail, seasonOpen) {
+  if (seasonOpen === undefined) seasonOpen = BOOKING.SEASON_OPEN;
+  return seasonOpen ? avail : avail.filter(function (d) { return d.open; });
 }
 
 /** The other day of the same weekend: Saturday -> Sunday, Sunday -> Saturday; null on weekdays. */
@@ -500,7 +509,7 @@ function daysResponse() {
   try {
     var days = scheduleDays(scheduleSheet().getDataRange().getDisplayValues());
     var today = todayOnField();
-    var avail = computeAvailability(days, activeBookings(), guestCaps(), today, nowOnField());
+    var avail = guestDays(computeAvailability(days, activeBookings(), guestCaps(), today, nowOnField()));
     return { ok: true, updated: new Date().toISOString(), days: upcomingDays(days, avail, today, 4) };
   } catch (err) {
     return { ok: false, error: 'unavailable' };
@@ -520,7 +529,7 @@ function availabilityResponse() {
 /** Read the schedule and bookings afresh and cache the calendar's answer. */
 function refreshAvailabilityCache() {
   var days = scheduleDays(scheduleSheet().getDataRange().getDisplayValues());
-  var out = { ok: true, days: computeAvailability(days, activeBookings(), guestCaps(), todayOnField(), nowOnField()) };
+  var out = { ok: true, days: guestDays(computeAvailability(days, activeBookings(), guestCaps(), todayOnField(), nowOnField())) };
   try { CacheService.getScriptCache().put(AVAILABILITY_CACHE, JSON.stringify(out), AVAILABILITY_SECONDS); } catch (e) { /* too big to cache */ }
   return out;
 }
@@ -569,6 +578,7 @@ function bookingPost(p, admin) {
     var avail = computeAvailability(days, activeBookings(), guestCaps(), todayOnField(), nowOnField());
     var day = null;
     avail.forEach(function (d) { if (d.date === b.date) day = d; });
+    if (day && !admin && !guestDays([day]).length) day = null; // between seasons: only days opened to the standby list
     var why = canBook(day, b.start, b.people);
     if (why) return json({ ok: false, error: why, refresh: true });
     if (!admin && earlyStarts(day, b.people).indexOf(b.start) < 0) {

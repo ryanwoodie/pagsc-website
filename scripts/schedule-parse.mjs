@@ -72,8 +72,9 @@ const INSTRUCTOR_LABEL = /instructors?\s+sign-?\s*up\s+below/i;
  * @param {string[][]} rows
  * @param {string} today ISO date (local to the airfield)
  * @param {number} limit
+ * @param {boolean} seasonOpen between seasons (false), only days with a status posted, not every weekend
  */
-export function extractDays(rows, today, limit = 4) {
+export function extractDays(rows, today, limit = 4, seasonOpen = true) {
   if (!rows.length) return [];
   const width = Math.max(...rows.map((r) => r.length));
   const cell = (r, c) => (rows[r]?.[c] ?? '').trim();
@@ -102,7 +103,7 @@ export function extractDays(rows, today, limit = 4) {
 
     const weekday = new Date(date + 'T12:00:00Z').getUTCDay();
     const weekend = weekday === 0 || weekday === 6;
-    if (weekend || status) days.push({ date, status, note, instructor });
+    if ((weekend && seasonOpen) || status) days.push({ date, status, note, instructor });
   }
   days.sort((a, b) => a.date.localeCompare(b.date));
   return days.slice(0, limit);

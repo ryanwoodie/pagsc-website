@@ -195,13 +195,18 @@ function sendSampleCertificate() {
   ]);
 }
 
+// Between seasons (BOOKING.SEASON_OPEN false). The site says the same in OFF_SEASON in src/lib/facts.ts.
+var OFF_SEASON_LINE = 'Flying is mostly over for the season. The club opens a day now and then when the weather allows.';
+
 /**
  * The email that carries the certificates.
  * @param order {name, quantity, recipient}
  * @param codes ['PAGSC-…']
  * @param links {site, email, phone}
+ * @param seasonOpen defaults to BOOKING.SEASON_OPEN; between seasons the email leads with the standby list
  */
-function voucherEmail(order, codes, links) {
+function voucherEmail(order, codes, links, seasonOpen) {
+  if (seasonOpen === undefined) seasonOpen = typeof BOOKING === 'undefined' || BOOKING.SEASON_OPEN;
   var first = String(order.name || '').split(/\s+/)[0];
   var many = codes.length > 1;
   var book = bookingLink(links.site, codes);
@@ -215,9 +220,12 @@ function voucherEmail(order, codes, links) {
       ? 'Thanks for buying ' + codes.length + ' Discovery Flights. Each one has its own certificate, attached as a PDF to print or forward.'
       : 'Thanks for buying a Discovery Flight. Your certificate is attached as a PDF to print or forward.') +
     panel(label(many ? 'Certificate codes' : 'Certificate code') + codeList) +
-    para('To book, pick a day and a time on the calendar and enter the code' + (many ? 's, one for each person flying' : '') + '. Certificates never expire, and if a day is cancelled you rebook at no charge.') +
-    button('Book your flying day', book) +
-    para('Rather wait for a good day? <a href="' + esc(standby) + '" style="color:#1F5F8F">Join the standby list</a> and we email you when the weather is good and flying is confirmed, then you book with your code.') +
+    (seasonOpen
+      ? para('To book, pick a day and a time on the calendar and enter the code' + (many ? 's, one for each person flying' : '') + '. Certificates never expire, and if a day is cancelled you rebook at no charge.') +
+        button('Book your flying day', book) +
+        para('Rather wait for a good day? <a href="' + esc(standby) + '" style="color:#1F5F8F">Join the standby list</a> and we email you when the weather is good and flying is confirmed, then you book with your code.')
+      : para(OFF_SEASON_LINE + ' Join the standby list and we email you when the club opens a flying day; then you book with your code' + (many ? 's' : '') + '. Certificates never expire.') +
+        button('Join the standby list', standby)) +
     para('<span style="font-size:14px;color:' + EMAIL.GREY + '">Questions? Just reply to this email.</span>');
   return {
     subject: many ? 'Your ' + codes.length + ' Discovery Flight certificates' : 'Your Discovery Flight certificate',
@@ -226,8 +234,8 @@ function voucherEmail(order, codes, links) {
       'Hi ' + (first || 'there') + ',', '',
       many ? 'Thanks for buying ' + codes.length + ' Discovery Flights. The certificates are attached.' : 'Thanks for buying a Discovery Flight. Your certificate is attached.', '',
       (many ? 'Certificate codes: ' : 'Certificate code: ') + codes.join(', '), '',
-      'Book your flying day: ' + book, '',
-      'Or join the standby list and book when flying is confirmed: ' + standby, '',
+      seasonOpen ? 'Book your flying day: ' + book : OFF_SEASON_LINE, '',
+      seasonOpen ? 'Or join the standby list and book when flying is confirmed: ' + standby : 'Join the standby list and we email you when the club opens a flying day: ' + standby, '',
       'Certificates never expire, and if a day is cancelled you rebook at no charge.', '',
       EMAIL.CLUB
     ].join('\n')

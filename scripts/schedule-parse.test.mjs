@@ -41,6 +41,11 @@ test('extracts upcoming weekend days, status and instructor flag only', () => {
   }
 });
 
+test('between seasons, weekends with nothing posted are left out', () => {
+  const days = extractDays(parseCsv(csv), '2026-10-03', 4, false);
+  assert.deepEqual(days.map((d) => d.date), ['2026-10-03', '2026-10-04']);
+});
+
 test('empty or unrelated input gives no days', () => {
   assert.deepEqual(extractDays([], '2026-10-03'), []);
   assert.deepEqual(extractDays(parseCsv('<html>sign in</html>'), '2026-10-03'), []);

@@ -85,6 +85,7 @@ const schema = z
       max_group: z.number().int().positive(),
       days_ahead: z.number().int().positive(),
       early_window_minutes: z.number().int().positive(),
+      season_open: z.boolean(),
     }),
     waiver: z.strictObject({
       guardian_under: z.number().int().positive(),
@@ -258,3 +259,8 @@ export function directionsHref(from: string): string {
 /** Embeddable map centred on the airfield entrance (loaded only when the visitor asks for it) */
 export const mapEmbedSrc =
   'https://www.google.com/maps?output=embed&z=15&q=' + encodeURIComponent(facts.location.entrance);
+
+/** Between seasons (booking.season_open false) the pages lead with the standby list. */
+export const seasonOpen = facts.booking.season_open;
+/** Said between seasons, on the site and in the purchase email (OFF_SEASON_LINE in apps-script/Vouchers.gs). */
+export const OFF_SEASON = 'Flying is mostly over for the season. The club opens a day now and then when the weather allows.';

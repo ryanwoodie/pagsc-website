@@ -12,7 +12,7 @@ import StandbyForm from '../../components/StandbyForm.astro';
 import Photo from '../../components/Photo.astro';
 import guestPhoto from '../../assets/photos/guest-front-seat.jpg';
 import cockpitPhoto from '../../assets/photos/cockpit-view.jpg';
-import { facts, df, money, lcfirst, launchHeight } from '../../lib/facts';
+import { facts, df, money, lcfirst, launchHeight, seasonOpen, OFF_SEASON } from '../../lib/facts';
 import { beforeFirstFlight } from '../../lib/faq';
 import { href } from '../../lib/url';
 import { clubJsonLd } from '../../lib/schema';
@@ -64,23 +64,43 @@ const weekdays = lcfirst(df.weekdays);
       row
       items={[
         { title: 'Buy your flight', text: `${money(df.price)} <a href="${facts.links.discovery_flight_payment}" rel="noopener">by card</a> or <a href="${href('/discovery-flight/e-transfer/')}">by e-transfer</a>, for yourself or as a gift.` },
-        { title: 'Pick your day', text: 'Book ahead on the <a href="#request">booking calendar</a> below, or join the <a href="#standby">standby list</a> and we email you when the weather is good and flying is confirmed.' },
+        seasonOpen
+          ? { title: 'Pick your day', text: 'Book ahead on the <a href="#request">booking calendar</a> below, or join the <a href="#standby">standby list</a> and we email you when the weather is good and flying is confirmed.' }
+          : { title: 'Join the standby list', text: `${OFF_SEASON} Join the <a href="#standby">standby list</a> and we email you when it does, then you book a spot with your code.` },
         { title: 'Come out and fly', text: 'Check the day is on before you leave home, then meet us at the field.' },
       ]}
     />
   </Section>
 
-  <Section id="request" labelledby="req-h">
-    <h2 id="req-h">Book your flying day</h2>
-    <p>Bought a flight or been given one? Choose a day and a time, and enter the code on your certificate. Weekend spots are held for paid flights until the club opens a day to the standby list; then anyone can book the spots left and pay at the field.</p>
-    <BookingCalendar />
-  </Section>
+  {seasonOpen ? (
+    <>
+      <Section id="request" labelledby="req-h">
+        <h2 id="req-h">Book your flying day</h2>
+        <p>Bought a flight or been given one? Choose a day and a time, and enter the code on your certificate. Weekend spots are held for paid flights until the club opens a day to the standby list; then anyone can book the spots left and pay at the field.</p>
+        <BookingCalendar />
+      </Section>
 
-  <Section id="standby" variant="plain" labelledby="standby-h">
-    <h2 id="standby-h">Or wait for a good day</h2>
-    <p>Join the standby list. When the club opens a flying day to the standby list, we email everyone on the list, and any spots left are open to book, first come, first served. Pay online or at the field.</p>
-    <StandbyForm />
-  </Section>
+      <Section id="standby" variant="plain" labelledby="standby-h">
+        <h2 id="standby-h">Or wait for a good day</h2>
+        <p>Join the standby list. When the club opens a flying day to the standby list, we email everyone on the list, and any spots left are open to book, first come, first served. Pay online or at the field.</p>
+        <StandbyForm />
+      </Section>
+    </>
+  ) : (
+    <>
+      <Section id="standby" labelledby="standby-h">
+        <h2 id="standby-h">Join the standby list</h2>
+        <p>{OFF_SEASON} Join the list and we email you when it does; the spots are open to book, first come, first served. Pay online or at the field.</p>
+        <StandbyForm />
+      </Section>
+
+      <Section id="request" variant="plain" labelledby="req-h" class="offseason">
+        <h2 id="req-h">Open flying days</h2>
+        <p>Choose a day and a time. Bought a flight or been given one? Enter the code on your certificate.</p>
+        <BookingCalendar />
+      </Section>
+    </>
+  )}
 
   <Section labelledby="day-h">
     <h2 id="day-h">Your first day</h2>
@@ -108,7 +128,9 @@ const weekdays = lcfirst(df.weekdays);
   <Section labelledby="gift-h">
     <h2 id="gift-h">Give a flight as a gift</h2>
     <p class="lead">A Discovery Flight makes a good present for anyone who has looked up and wondered.</p>
-    <p>Buy it online and we email you a printable certificate with its own code. Gift flights don't expire. The person flying books their date with the code on the <a href="#request">booking calendar</a> above, or by emailing <a href={`mailto:${facts.contact.email}`}>{facts.contact.email}</a>.</p>
+    <p>Buy it online and we email you a printable certificate with its own code. Gift flights don't expire. {seasonOpen
+      ? <>The person flying books their date with the code on the <a href="#request">booking calendar</a> above, or by emailing <a href={`mailto:${facts.contact.email}`}>{facts.contact.email}</a>.</>
+      : <>The person flying joins the <a href="#standby">standby list</a> with the code and books when the club opens a flying day, or emails <a href={`mailto:${facts.contact.email}`}>{facts.contact.email}</a>.</>}</p>
     <div class="buy">
       <BookButton label="Buy a gift flight" showPrice buy />
       <div class="buy__alt"><Button href={href('/discovery-flight/e-transfer/')} variant="ghost" small>Pay by e-transfer</Button></div>

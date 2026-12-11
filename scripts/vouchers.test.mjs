@@ -72,11 +72,20 @@ test('certificate: one page per flight, code, QR link, recipient or blank lines'
 });
 
 test('certificate email lists every code and links to booking with them', () => {
-  const m = voucherEmail({ name: 'Pat Buyer' }, ['PAGSC-7KQ2-XM9D', 'PAGSC-ABCD-EFGH'], links);
+  const m = voucherEmail({ name: 'Pat Buyer' }, ['PAGSC-7KQ2-XM9D', 'PAGSC-ABCD-EFGH'], links, true);
   assert.match(m.subject, /2 Discovery Flight certificates/);
   assert.ok(m.html.includes('code=PAGSC-7KQ2-XM9D,PAGSC-ABCD-EFGH#request'));
   assert.ok(m.text.includes('Hi Pat,'));
   assert.equal(voucherEmail({ name: 'Pat' }, ['PAGSC-7KQ2-XM9D'], links).subject, 'Your Discovery Flight certificate');
+});
+
+test('between seasons the certificate email leads with the standby list', () => {
+  const m = voucherEmail({ name: 'Pat Buyer' }, ['PAGSC-7KQ2-XM9D'], links, false);
+  assert.ok(m.html.includes('code=PAGSC-7KQ2-XM9D#standby'));
+  assert.ok(m.html.includes('Join the standby list'));
+  assert.ok(!m.html.includes('Book your flying day'));
+  assert.ok(m.text.includes('#standby'));
+  assert.ok(!m.text.includes('#request'));
 });
 
 test('QR codes are square and sized for the booking link', () => {

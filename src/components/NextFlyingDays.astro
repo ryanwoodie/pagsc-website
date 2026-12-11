@@ -6,6 +6,7 @@
 import Section from './Section.astro';
 import { FORM_ENDPOINT } from '../config';
 import { href } from '../lib/url';
+import { seasonOpen } from '../lib/facts';
 
 type Day = { date: string; status: 'on' | 'delayed' | 'cancelled' | 'unknown' | ''; note?: string; instructor: boolean };
 const statusText: Record<Day['status'], string> = {
@@ -43,10 +44,12 @@ const updated = data?.updated
           <span class:list={['day__status', d.status && `day__status--${d.status}`]}>{statusText[d.status] ?? statusText['']}</span>
           {d.note && <span class="day__note">“{d.note}”</span>}
           {d.instructor && <span class="day__tag">Instructor signed up</span>}
-          <span class="day__book" data-date={d.date}>
-            <span class="day__spots"></span>
-            <a href={href(`/discovery-flight/?date=${d.date}#request`)}>Book a spot</a>
-          </span>
+          {seasonOpen && (
+            <span class="day__book" data-date={d.date}>
+              <span class="day__spots"></span>
+              <a href={href(`/discovery-flight/?date=${d.date}#request`)}>Book a spot</a>
+            </span>
+          )}
         </li>
       ))}
     </ul>

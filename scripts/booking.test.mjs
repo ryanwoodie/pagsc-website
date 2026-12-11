@@ -8,7 +8,7 @@ import { parse } from 'yaml';
 const ctx = {};
 vm.createContext(ctx);
 for (const f of ['Booking.gs', 'Emails.gs', 'Standby.gs', 'Waivers.gs']) vm.runInContext(readFileSync(new URL(`../apps-script/${f}`, import.meta.url), 'utf8'), ctx);
-const { standbyScheduleText, writeToSchedule, guestOpening, standbyNotifiedList, standbyOpenDay, standbyEmail, standbyOpenEmail, standbyAnyOpenDays, standbyAskToStay, standbyScope, standbyLink, weekendPartner, planWeekendMove, scheduleText, moveEmail, upcomingDays, manualEntry, slotTimes, scheduleDays, computeAvailability, canBook, earlyStarts, timeRange, reminderDue, statusChangeDue, statusEmailsToday, clock12, timeRange12, longDate, confirmationEmail, reminderEmail, statusEmail, minutesUntil } = ctx;
+const { standbyScheduleText, writeToSchedule, guestOpening, standbyNotifiedList, standbyOpenDay, standbyEmail, standbyOpenEmail, standbyAnyOpenDays, standbyAskToStay, standbyScope, standbyLink, weekendPartner, planWeekendMove, scheduleText, moveEmail, upcomingDays, guestDays, manualEntry, slotTimes, scheduleDays, computeAvailability, canBook, earlyStarts, timeRange, reminderDue, statusChangeDue, statusEmailsToday, clock12, timeRange12, longDate, confirmationEmail, reminderEmail, statusEmail, minutesUntil } = ctx;
 
 // Synthetic schedule in the documented layout. No real names.
 const grid = [
@@ -76,6 +76,7 @@ test('club-facts.yaml booking settings match Booking.gs', () => {
   assert.equal(facts.max_group, B.MAX_GROUP);
   assert.equal(facts.days_ahead, B.DAYS_AHEAD);
   assert.equal(facts.early_window_minutes, B.EARLY_WINDOW);
+  assert.equal(facts.season_open, B.SEASON_OPEN);
 });
 
 test('reminder timing', () => {
@@ -200,7 +201,7 @@ test('guests typed into the schedule by hand', () => {
 test('upcoming days for the home page: today on, weekends and status days, live status', () => {
   const days = scheduleDays(grid);
   const avail = computeAvailability(days, [], {}, '2026-10-10');
-  const up = upcomingDays(days, avail, '2026-10-10', 4);
+  const up = upcomingDays(days, avail, '2026-10-10', 4, true);
   // Fri Oct 9 is past; Sat 10 is today (no online booking); Sun 11 cancelled; Tue 13 has no status; Sat Nov 28 is outside the window
   assert.deepEqual([...up.map((d) => d.date)], ['2026-10-10', '2026-10-11', '2026-11-28']);
   assert.equal(up[0].statusText, 'Day is a go');
@@ -209,6 +210,23 @@ test('upcoming days for the home page: today on, weekends and status days, live 
   assert.equal(up[1].status, 'cancelled');
   assert.equal(typeof up[1].remaining, 'number');
   assert.equal(up[2].remaining, null);
+});
+
+test('between seasons: only days opened to the standby list are bookable, only posted days listed', () => {
+  const g = grid.map((r) => [...r]);
+  g[2][5] = 'Discovery flights available';
+  const days = scheduleDays(g);
+  const avail = computeAvailability(days, [], {}, '2026-11-20');
+  assert.deepEqual([...avail.map((d) => d.date)], ['2026-11-28']);
+  assert.ok(avail[0].open);
+  const all = computeAvailability(scheduleDays(grid), [], {}, '2026-11-20');
+  assert.equal(guestDays(all, false).length, 0, 'an unopened weekend is not bookable between seasons');
+  assert.equal(guestDays(all, true).length, all.length);
+  const quiet = scheduleDays(grid);
+  quiet.forEach((d) => { if (d.date === '2026-10-10') d.statusText = ''; });
+  const up = upcomingDays(quiet, [], '2026-10-09', 4, false);
+  // Weekends with nothing posted drop off; days with a status stay.
+  assert.deepEqual([...up.map((d) => d.date)], ['2026-10-11']);
 });
 
 test('flexible weekend: partner day, move planning and schedule note', () => {

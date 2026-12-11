@@ -1,6 +1,6 @@
 // Questions and answers from content/pages/faq.md, with every figure bound to club-facts.yaml.
 import { href } from './url';
-import { facts, df, fees, money, lcfirst, lessonBreakdown, listJoin, launchHeight, soloLine } from './facts';
+import { facts, df, fees, money, lcfirst, lessonBreakdown, listJoin, launchHeight, soloLine, seasonOpen } from './facts';
 
 const t = facts.training;
 const groundSchool = t.steps[2]!;
@@ -64,7 +64,9 @@ export const firstFlights: QA[] = [
   {
     id: 'gift',
     q: 'Can I give a flight as a gift?',
-    a: `Yes. <a href="${facts.links.discovery_flight_payment}" rel="noopener">Buy a Discovery Flight online</a> and we email you a printable certificate with its own code. The person flying books their date with the code on the <a href="${href('/discovery-flight/#request')}">booking calendar</a>, or by email.`,
+    a: `Yes. <a href="${facts.links.discovery_flight_payment}" rel="noopener">Buy a Discovery Flight online</a> and we email you a printable certificate with its own code. ${seasonOpen
+      ? `The person flying books their date with the code on the <a href="${href('/discovery-flight/#request')}">booking calendar</a>, or by email.`
+      : `The person flying joins the <a href="${href('/discovery-flight/#standby')}">standby list</a> with the code and books when the club opens a flying day, or by email.`}`,
   },
   {
     id: 'when',
